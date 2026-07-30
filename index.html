@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2026 안전점검 보고서 검색 | 안전관리과</title>
+<style>
+  :root{
+    --navy:#1C3454;
+    --navy-deep:#12233A;
+    --paper:#F5F3EE;
+    --paper-card:#FFFFFF;
+    --line:#DEDAD0;
+    --ink:#232620;
+    --ink-soft:#5B5F57;
+    --accent:#B5472B;   /* 관인/직인 톤의 벽돌색 - 공문서 느낌 */
+    --mark:#F4D35E;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:"Malgun Gothic","Apple SD Gothic Neo","Pretendard",system-ui,sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+    min-height:100vh;
+  }
+
+  /* ── 공문서 스타일 상단 헤더 ───────────────────── */
+  .doc-bar{
+    background:var(--navy-deep);
+    color:#EDEFE9;
+    font-size:.78rem;
+    letter-spacing:.03em;
+    padding:.45rem 1.5rem;
+    display:flex;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:.3rem;
+    opacity:.92;
+  }
+  .doc-bar b{color:#FFD9A0;font-weight:600;}
+
+  header{
+    position:sticky;
+    top:0;
+    z-index:10;
+    background:var(--navy);
+    color:#fff;
+    padding:1.4rem 1.5rem 1.6rem;
+    box-shadow:0 2px 10px rgba(0,0,0,.15);
+  }
+  .header-inner{
+    max-width:920px;
+    margin:0 auto;
+  }
+  .eyebrow{
+    font-size:.75rem;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    color:#B9C6D8;
+    margin-bottom:.35rem;
+  }
+  h1{
+    margin:0 0 .9rem;
+    font-size:1.5rem;
+    font-weight:700;
+    letter-spacing:-.01em;
+  }
+  .search-row{
+    display:flex;
+    gap:.6rem;
+    align-items:center;
+  }
+  .search-box{
+    position:relative;
+    flex:1;
+  }
+  .search-box svg{
+    position:absolute;
+    left:.8rem;
+    top:50%;
+    transform:translateY(-50%);
+    opacity:.55;
+  }
+  #q{
+    width:100%;
+    padding:.7rem .9rem .7rem 2.4rem;
+    font-size:.95rem;
+    border:1px solid transparent;
+    border-radius:6px;
+    background:#fff;
+    color:var(--ink);
+    outline:none;
+  }
+  #q:focus{
+    box-shadow:0 0 0 3px rgba(255,255,255,.35);
+  }
+  #count{
+    white-space:nowrap;
+    font-size:.85rem;
+    color:#DCE4EE;
+    min-width:5.5rem;
+    text-align:right;
+  }
+
+  main{
+    max-width:920px;
+    margin:0 auto;
+    padding:1.6rem 1.5rem 4rem;
+  }
+
+  .empty{
+    text-align:center;
+    padding:3.5rem 1rem;
+    color:var(--ink-soft);
+  }
+  .empty .glyph{
+    font-size:2rem;
+    display:block;
+    margin-bottom:.6rem;
+    opacity:.5;
+  }
+
+  .card{
+    background:var(--paper-card);
+    border:1px solid var(--line);
+    border-left:4px solid var(--navy);
+    border-radius:4px;
+    padding:1.1rem 1.3rem;
+    margin:0 0 .9rem;
+  }
+  .card-head{
+    display:flex;
+    align-items:baseline;
+    gap:.6rem;
+    margin-bottom:.5rem;
+  }
+  .chapter-badge{
+    font-family:Georgia,"Times New Roman",serif;
+    font-weight:700;
+    font-size:1.05rem;
+    color:var(--accent);
+    flex-shrink:0;
+  }
+  .chapter-badge::after{
+    content:"장";
+    font-family:inherit;
+    font-size:.75rem;
+    margin-left:.1rem;
+    color:var(--ink-soft);
+  }
+  .title{
+    font-weight:700;
+    font-size:1.05rem;
+    color:var(--ink);
+  }
+  .body{
+    white-space:pre-wrap;
+    color:#3D4038;
+    font-size:.92rem;
+    line-height:1.65;
+  }
+  .body.collapsed{
+    display:-webkit-box;
+    -webkit-line-clamp:3;
+    -webkit-box-orient:vertical;
+    overflow:hidden;
+  }
+  .toggle{
+    margin-top:.5rem;
+    background:none;
+    border:none;
+    color:var(--navy);
+    font-size:.82rem;
+    font-weight:600;
+    cursor:pointer;
+    padding:0;
+  }
+  .toggle:hover{ text-decoration:underline; }
+
+  mark{
+    background:var(--mark);
+    color:inherit;
+    padding:0 .1em;
+    border-radius:2px;
+  }
+
+  footer{
+    max-width:920px;
+    margin:0 auto;
+    padding:0 1.5rem 3rem;
+    color:var(--ink-soft);
+    font-size:.78rem;
+    text-align:center;
+  }
+
+  @media (max-width:560px){
+    .doc-bar{ display:none; }
+    header{ padding:1.1rem 1rem 1.3rem; }
+    main{ padding:1.2rem 1rem 3rem; }
+    h1{ font-size:1.25rem; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="doc-bar">
+    <span>행정안전부 안전정책총괄과 · <b>내부 열람용</b></span>
+    <span>2026 상반기 종합 안전점검 결과 보고서 (가상 자료)</span>
+  </div>
+
+  <header>
+    <div class="header-inner">
+      <div class="eyebrow">SAFETY INSPECTION REPORT · 2026</div>
+      <h1>2026 안전점검 보고서 검색</h1>
+      <div class="search-row">
+        <div class="search-box">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5B5F57" stroke-width="2">
+            <circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <input id="q" type="text" placeholder="장 제목 또는 본문 키워드로 검색 (예: 예산, 시정, 점검)" autocomplete="off">
+        </div>
+        <span id="count"></span>
+      </div>
+    </div>
+  </header>
+
+  <main id="list"></main>
+
+  <footer>
+    본 페이지는 「2026 행정안전부 안전점검 결과 보고서(가상)」의 열람·검색을 위해 제작된 내부용 정적 페이지입니다.
+    실데이터가 아닌 예시(가상) 자료이며, 원문 대조가 필요합니다.
+  </footer>
+
+<script id="chapter-data" type="application/json">
+[
+  {
+    "장": "1",
+    "제목": "개요",
+    "본문": "본 보고서는 행정안전부 안전정책총괄과가 2026년 상반기 실시한 종합 안전점검 결과를 정리한 자료다.\n\n총 점검 건수는 450건이며, 지적사항 120건 중 시정 완료율은 85%이다. 예산 집행률은 92%, 총괄책임자는 권혁수 안전정책총괄과장이다."
+  },
+  {
+    "장": "2",
+    "제목": "분야별 결과",
+    "본문": "분야별 점검은 시설안전·교통안전·재난안전·산업안전 4개 분야로 진행됐다. 분야별 총합은 450건과 일치한다.\n\n지적사항 115건 중 80% 이상이 1분기 내 시정되었으며, 누적 시정 완료율은 85%으로 집계됐다."
+  },
+  {
+    "장": "3",
+    "제목": "예산 운용",
+    "본문": "상반기 예산 집행률 90%은 전년 동기 대비 5%p 상승한 수치다. 총괄 운영은 권혁수 과장이 직접 주재했고, 분기별 점검회의 5회를 개최했다."
+  },
+  {
+    "장": "4",
+    "제목": "향후 계획",
+    "본문": "상반기 실적을 되짚어 보면, 총 점검 건수는 440건으로 마감됐고 시정 완료율은 82%로 집계됐다.\n\n이를 바탕으로 하반기에는 미시정 과제 해소와 취약 분야 재점검을 중심으로 점검 체계를 보강할 계획이다."
+  },
+  {
+    "장": "5",
+    "제목": "결론",
+    "본문": "행정안전부 안전정책총괄과는 2026년 상반기 동안 450건의 안전점검을 차질 없이 완료했다. 총괄 책임은 권혁주 과장이 맡았으며, 향후에도 분기별 점검 체계를 강화한다."
+  }
+]
+</script>
+
+<script>
+(function(){
+  const data = JSON.parse(document.getElementById('chapter-data').textContent);
+  const q = document.getElementById('q');
+  const list = document.getElementById('list');
+  const count = document.getElementById('count');
+  const BODY_LIMIT = 160;
+
+  function escapeHtml(str){
+    return str.replace(/[&<>"']/g, ch => ({
+      '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+    }[ch]));
+  }
+
+  function highlight(text, kw){
+    const escaped = escapeHtml(text);
+    if(!kw) return escaped;
+    const escapedKw = kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const re = new RegExp('(' + escapedKw + ')', 'gi');
+    return escaped.replace(re, '<mark>$1</mark>');
+  }
+
+  function render(arr, kw){
+    count.textContent = `결과 ${arr.length}건`;
+
+    if(arr.length === 0){
+      list.innerHTML = `
+        <div class="empty">
+          <span class="glyph">＿</span>
+          "${escapeHtml(kw)}"에 대한 검색 결과가 없습니다.<br>
+          다른 키워드로 다시 검색해 주세요.
+        </div>`;
+      return;
+    }
+
+    list.innerHTML = arr.map(a => {
+      const isLong = a.본문.length > BODY_LIMIT;
+      const bodyHtml = highlight(a.본문, kw);
+      return `
+        <div class="card">
+          <div class="card-head">
+            <span class="chapter-badge">${escapeHtml(a.장)}</span>
+            <span class="title">${highlight(a.제목, kw)}</span>
+          </div>
+          <div class="body ${isLong ? 'collapsed' : ''}">${bodyHtml}</div>
+          ${isLong ? `<button class="toggle" type="button">본문 전체 보기</button>` : ''}
+        </div>`;
+    }).join('');
+
+    list.querySelectorAll('.toggle').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const bodyEl = btn.previousElementSibling;
+        const collapsed = bodyEl.classList.toggle('collapsed');
+        btn.textContent = collapsed ? '본문 전체 보기' : '접기';
+      });
+    });
+  }
+
+  function apply(){
+    const kw = q.value.trim();
+    const filtered = kw
+      ? data.filter(a => a.본문.includes(kw) || a.제목.includes(kw))
+      : data;
+    render(filtered, kw);
+  }
+
+  q.addEventListener('input', apply);
+  apply();
+})();
+</script>
+
+</body>
+</html>
